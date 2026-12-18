@@ -1,0 +1,32 @@
+name: course-materials
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/**'
+      - '.github/workflows/course-materials.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Probe cloud.mail.ru API
+        run: |
+          mkdir -p materials
+          python tools/cloud_probe.py > materials/probe.txt 2>&1 || true
+          head -60 materials/probe.txt
+      - name: Commit results
+        run: |
+          git config user.name "course-bot"
+          git config user.email "course-bot@users.noreply.github.com"
+          git add materials || true
+          git commit -m "probe: cloud.mail.ru api" || echo "nothing to commit"
+          git push
