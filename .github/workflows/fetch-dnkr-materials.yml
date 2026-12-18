@@ -1,6 +1,12 @@
 name: Fetch DNKR course materials
 
 on:
+  push:
+    branches:
+      - arena/05fb5a11-test
+    paths:
+      - .github/scripts/fetch_dnkr_materials.py
+      - .github/workflows/fetch-dnkr-materials.yml
   workflow_dispatch:
     inputs:
       mode:
@@ -28,12 +34,12 @@ jobs:
         run: python -m pip install requests pypdf python-docx python-pptx
       - name: Read public course links
         env:
-          FETCH_MODE: ${{ inputs.mode }}
+          FETCH_MODE: ${{ inputs.mode || 'list' }}
         run: python .github/scripts/fetch_dnkr_materials.py
       - name: Publish fetched materials
         uses: actions/upload-artifact@v4
         with:
-          name: dnkr-materials-${{ inputs.mode }}
+          name: dnkr-materials-${{ inputs.mode || 'list' }}
           path: fetched-materials/
           if-no-files-found: error
           retention-days: 7
