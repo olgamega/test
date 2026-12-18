@@ -68,20 +68,32 @@ jobs:
 
           files = [
               {
-                  'weblink': '8gpB/in8fe2kuu/22416586639905.mp4',
-                  'path': WORK / 'structure.mp4', 'kind': 'video', 'out': '14_lesson_structure_transcript.txt',
+                  'weblink': 'ig7y/4gw2ahBLt/1.2.1. От текста к смыслам_ методический потенциал современного учебника по духовно-нравственной культуре России (видеолекция).mp4',
+                  'path': WORK / 'text_meaning_video.mp4', 'kind': 'video', 'out': '20_text_meaning_lecture_transcript.txt',
               },
               {
-                  'weblink': 'sxs2/9LQum5dFv/3.4.1. Методические подходы к оцениванию результатов обучения ДНКР (видеолекция).mp4',
-                  'path': WORK / 'evaluation.mp4', 'kind': 'video', 'out': '15_evaluation_lecture_transcript.txt',
+                  'weblink': 'ig7y/4gw2ahBLt/1.2.3. Логика построения параграфа в учебнике по ДНКР и методические приёмы работы с текстом (видеолекция).mp4',
+                  'path': WORK / 'paragraph_video.mp4', 'kind': 'video', 'out': '21_paragraph_logic_lecture_transcript.txt',
               },
               {
-                  'weblink': 'pwqe/PoGQee7UY/3.2.2. Методический инструментарий преподавания ДНКР.mp4',
-                  'path': WORK / 'toolkit.mp4', 'kind': 'video', 'out': '16_methodical_toolkit_transcript.txt',
+                  'weblink': 'uxe1/Km72KnTS9/2.1.3. Духовно-нравственная культура как основа формирования целостного мировоззрения обучающихся (видеолекция).mp4',
+                  'path': WORK / 'worldview_video.mp4', 'kind': 'video', 'out': '22_worldview_lecture_transcript.txt',
               },
               {
-                  'weblink': 'ErZZ/QjsYAnJAS/1.1 Нормативное обеспечение преподавания ДНКР (видеолекция).mp4',
-                  'path': WORK / 'normative.mp4', 'kind': 'video', 'out': '17_normative_lecture_transcript.txt',
+                  'weblink': 'uxe1/Km72KnTS9/2.1.8. История становления христианской духовно-нравственной культуры (видеолекция).mp4',
+                  'path': WORK / 'christian_video.mp4', 'kind': 'video', 'out': '23_christian_culture_lecture_transcript.txt',
+              },
+              {
+                  'weblink': 'uxe1/Km72KnTS9/2.1.9. Представления о совести в светском и религиозном контексте (видеолекция).mp4',
+                  'path': WORK / 'conscience_video.mp4', 'kind': 'video', 'out': '24_conscience_lecture_transcript.txt',
+              },
+              {
+                  'weblink': 'i4nr/JoFY1H3aL/3.1.1. Психологические особенности развития личности и формирования ценностно-мотивационной сферы подростка (видеолекция).mp4',
+                  'path': WORK / 'psychology_video.mp4', 'kind': 'video', 'out': '25_adolescent_psychology_lecture_transcript.txt',
+              },
+              {
+                  'weblink': 'i4nr/JoFY1H3aL/Модуль 3. Психолого-педагогические подходы и мето...и воспитания цифрового поколения (видеолекция).mp4',
+                  'path': WORK / 'digital_video.mp4', 'kind': 'video', 'out': '26_digital_generation_lecture_transcript.txt',
               },
           ]
 
