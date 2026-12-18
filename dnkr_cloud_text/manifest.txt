@@ -1,2 +1,3 @@
 03_evaluation_presentation.txt: PDF, 15 pages, 8159 characters
+02_important_video_transcript.txt: video, 756.7 sec, 122 segments
 01_textbook_5_class.txt: PDF, 132 pages, 178381 characters

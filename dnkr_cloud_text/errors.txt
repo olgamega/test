@@ -1,1 +1,1 @@
-02_important_video_transcript.txt: TypeError: open() got an unexpected keyword argument 'metadata_errors'
+Ошибок нет
