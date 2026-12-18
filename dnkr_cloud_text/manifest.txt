@@ -1,4 +1,7 @@
-14_lesson_structure_transcript.txt: video, 1878.8 sec, 382 segments
-15_evaluation_lecture_transcript.txt: video, 2738.1 sec, 510 segments
-16_methodical_toolkit_transcript.txt: video, 2835.5 sec, 492 segments
-17_normative_lecture_transcript.txt: video, 2654.1 sec, 540 segments
+20_text_meaning_lecture_transcript.txt: video, 3056.8 sec, 585 segments
+21_paragraph_logic_lecture_transcript.txt: video, 2982.5 sec, 619 segments
+22_worldview_lecture_transcript.txt: video, 2968.8 sec, 529 segments
+23_christian_culture_lecture_transcript.txt: video, 2516.5 sec, 532 segments
+24_conscience_lecture_transcript.txt: video, 2730.4 sec, 458 segments
+25_adolescent_psychology_lecture_transcript.txt: video, 1851.4 sec, 370 segments
+26_digital_generation_lecture_transcript.txt: video, 2864.1 sec, 526 segments
