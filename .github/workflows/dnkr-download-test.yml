@@ -68,16 +68,44 @@ jobs:
 
           files = [
               {
-                  'weblink': 'sxs2/9LQum5dFv/3.4.2. Методические подходы к оцениванию результатов обучения ДНКР (през.pdf',
-                  'path': WORK / 'evaluation.pdf', 'kind': 'pdf', 'out': '03_evaluation_presentation.txt',
+                  'weblink': 'ErZZ/QjsYAnJAS/Учебник по ДНКР. 6 класс (уроки 1-5) — копия.pdf',
+                  'path': WORK / 'textbook_6.pdf', 'kind': 'pdf', 'out': '04_textbook_6_class.txt',
               },
               {
-                  'weblink': '5UAL/8s3QqisNT/ВАЖНО!!!!!.mp4',
-                  'path': WORK / 'important.mp4', 'kind': 'video', 'out': '02_important_video_transcript.txt',
+                  'weblink': 'ErZZ/QjsYAnJAS/Учебник по ДНКР. 7 класс (уроки 1-4) — копия.pdf',
+                  'path': WORK / 'textbook_7.pdf', 'kind': 'pdf', 'out': '05_textbook_7_class.txt',
               },
               {
-                  'weblink': 'ErZZ/QjsYAnJAS/Учебник ДНКР 5 класс — копия.pdf',
-                  'path': WORK / 'textbook_5.pdf', 'kind': 'pdf', 'out': '01_textbook_5_class.txt',
+                  'weblink': 'ig7y/4gw2ahBLt/1.2.2. От текста к смыслам_ методический потенциал современного учебника по духовн.pdf',
+                  'path': WORK / 'text_meaning.pdf', 'kind': 'pdf', 'out': '06_text_from_meanings_presentation.txt',
+              },
+              {
+                  'weblink': 'ig7y/4gw2ahBLt/1.2.4. Логика построения параграфа в учебнике по ДНКР и методические приёмы работы с т.pdf',
+                  'path': WORK / 'paragraph.pdf', 'kind': 'pdf', 'out': '07_paragraph_structure_presentation.txt',
+              },
+              {
+                  'weblink': 'uxe1/Km72KnTS9/2.1.4. Духовно-нравственная культура как основа формирования целостного мировоззрения обучающихся (видеолекция).pdf',
+                  'path': WORK / 'worldview.pdf', 'kind': 'pdf', 'out': '08_worldview_presentation.txt',
+              },
+              {
+                  'weblink': 'uxe1/Km72KnTS9/2.1.7. Ценности-учебник-учитель (презентация).pdf',
+                  'path': WORK / 'values.pdf', 'kind': 'pdf', 'out': '09_values_textbook_teacher.txt',
+              },
+              {
+                  'weblink': 'Vhre/Dct65c5Mh/2.2.2. Подходы и принципы формирования списка героев для школьного предмета «Духовно-н.pdf',
+                  'path': WORK / 'heroes.pdf', 'kind': 'pdf', 'out': '10_heroes_selection.txt',
+              },
+              {
+                  'weblink': 'Vhre/Dct65c5Mh/2.2.4. Биографический подход как средство трансляции традиционных духовно-нравственных.pdf',
+                  'path': WORK / 'biography.pdf', 'kind': 'pdf', 'out': '11_biographical_approach.txt',
+              },
+              {
+                  'weblink': 'i4nr/JoFY1H3aL/3.1.2. Психологические особенности развития личности и формирования ценностно-мотивационной сферы подростка (презентация).pdf',
+                  'path': WORK / 'psychology.pdf', 'kind': 'pdf', 'out': '12_adolescent_psychology.txt',
+              },
+              {
+                  'weblink': 'i4nr/JoFY1H3aL/Модуль 3. Психолого-педагогические подходы и мето...и воспитания цифрового поколения (презентация).pdf',
+                  'path': WORK / 'digital.pdf', 'kind': 'pdf', 'out': '13_digital_generation.txt',
               },
           ]
 
@@ -87,6 +115,9 @@ jobs:
           for item in files:
               path = item['path']
               try:
+                  if (OUT / item['out']).exists():
+                      manifest.append(f"{item['out']}: already extracted")
+                      continue
                   if not path.exists():
                       download(item['weblink'], path)
                   if item['kind'] == 'pdf':
