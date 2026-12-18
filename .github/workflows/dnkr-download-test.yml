@@ -24,10 +24,9 @@ jobs:
           BRANCH: arena/7338f814-test
         run: |
           python - <<'PY'
-          import json, os, re, shutil, urllib.parse, urllib.request
+          import json, os, re, shutil, traceback, urllib.parse, urllib.request
           from pathlib import Path
 
-          BRANCH = os.environ['BRANCH']
           WORK = Path('/tmp/dnkr-cloud-work')
           OUT = Path('dnkr_cloud_text')
           WORK.mkdir(parents=True, exist_ok=True)
@@ -62,74 +61,77 @@ jobs:
 
           def download(weblink, destination):
               url = download_url(weblink)
-              print('Downloading:', weblink)
+              print('Downloading:', weblink, flush=True)
               with get(url, timeout=300) as response, open(destination, 'wb') as target:
                   shutil.copyfileobj(response, target, length=1024 * 1024)
-              print('Saved:', destination, destination.stat().st_size, 'bytes')
+              print('Saved:', destination, destination.stat().st_size, 'bytes', flush=True)
 
           files = [
               {
-                  'weblink': 'ErZZ/QjsYAnJAS/Учебник ДНКР 5 класс — копия.pdf',
-                  'path': WORK / 'textbook_5.pdf',
-                  'kind': 'pdf',
-                  'out': '01_textbook_5_class.txt',
+                  'weblink': 'sxs2/9LQum5dFv/3.4.2. Методические подходы к оцениванию результатов обучения ДНКР (през.pdf',
+                  'path': WORK / 'evaluation.pdf', 'kind': 'pdf', 'out': '03_evaluation_presentation.txt',
               },
               {
                   'weblink': '5UAL/8s3QqisNT/ВАЖНО!!!!!.mp4',
-                  'path': WORK / 'important.mp4',
-                  'kind': 'video',
-                  'out': '02_important_video_transcript.txt',
+                  'path': WORK / 'important.mp4', 'kind': 'video', 'out': '02_important_video_transcript.txt',
               },
               {
-                  'weblink': 'sxs2/9LQum5dFv/3.4.2. Методические подходы к оцениванию результатов обучения ДНКР (през.pdf',
-                  'path': WORK / 'evaluation.pdf',
-                  'kind': 'pdf',
-                  'out': '03_evaluation_presentation.txt',
+                  'weblink': 'ErZZ/QjsYAnJAS/Учебник ДНКР 5 класс — копия.pdf',
+                  'path': WORK / 'textbook_5.pdf', 'kind': 'pdf', 'out': '01_textbook_5_class.txt',
               },
           ]
 
           manifest = []
+          errors = []
           model = None
           for item in files:
               path = item['path']
-              if not path.exists():
-                  download(item['weblink'], path)
-              if item['kind'] == 'pdf':
-                  from pypdf import PdfReader
-                  reader = PdfReader(str(path))
-                  chunks = []
-                  for number, page in enumerate(reader.pages, 1):
-                      chunks.append(f'\n--- PAGE {number} ---\n' + (page.extract_text() or ''))
-                  text = '\n'.join(chunks)
-                  (OUT / item['out']).write_text(text, encoding='utf-8')
-                  manifest.append(f"{item['out']}: PDF, {len(reader.pages)} pages, {len(text)} characters")
-                  print(manifest[-1])
-              else:
-                  from faster_whisper import WhisperModel
-                  if model is None:
-                      print('Loading Whisper small model')
-                      model = WhisperModel('small', device='cpu', compute_type='int8')
-                  print('Transcribing:', path)
-                  segments, info = model.transcribe(
-                      str(path), language='ru', beam_size=1,
-                      vad_filter=True, condition_on_previous_text=False,
-                  )
-                  lines = [f'Автоматическая расшифровка: {path.name}', f'Длительность: {info.duration:.1f} сек']
-                  count = 0
-                  for segment in segments:
-                      count += 1
-                      start = int(segment.start // 60)
-                      start_sec = int(segment.start % 60)
-                      end = int(segment.end // 60)
-                      end_sec = int(segment.end % 60)
-                      lines.append(f'[{start:02d}:{start_sec:02d} – {end:02d}:{end_sec:02d}] {segment.text.strip()}')
-                  lines.append(f'\nСегментов: {count}. Текст требует вычитки.')
-                  (OUT / item['out']).write_text('\n'.join(lines), encoding='utf-8')
-                  manifest.append(f"{item['out']}: video, {info.duration:.1f} sec, {count} segments")
-                  print(manifest[-1])
-              path.unlink(missing_ok=True)
+              try:
+                  if not path.exists():
+                      download(item['weblink'], path)
+                  if item['kind'] == 'pdf':
+                      from pypdf import PdfReader
+                      reader = PdfReader(str(path))
+                      chunks = []
+                      for number, page in enumerate(reader.pages, 1):
+                          chunks.append(f'\n--- PAGE {number} ---\n' + (page.extract_text() or ''))
+                      text = '\n'.join(chunks)
+                      (OUT / item['out']).write_text(text, encoding='utf-8')
+                      manifest.append(f"{item['out']}: PDF, {len(reader.pages)} pages, {len(text)} characters")
+                      print(manifest[-1], flush=True)
+                  else:
+                      from faster_whisper import WhisperModel
+                      if model is None:
+                          print('Loading Whisper small model', flush=True)
+                          model = WhisperModel('small', device='cpu', compute_type='int8')
+                      print('Transcribing:', path, flush=True)
+                      segments, info = model.transcribe(
+                          str(path), language='ru', beam_size=1,
+                          vad_filter=True, condition_on_previous_text=False,
+                      )
+                      lines = [f'Автоматическая расшифровка: {path.name}', f'Длительность: {info.duration:.1f} сек']
+                      count = 0
+                      for segment in segments:
+                          count += 1
+                          start = int(segment.start // 60)
+                          start_sec = int(segment.start % 60)
+                          end = int(segment.end // 60)
+                          end_sec = int(segment.end % 60)
+                          lines.append(f'[{start:02d}:{start_sec:02d} – {end:02d}:{end_sec:02d}] {segment.text.strip()}')
+                      lines.append(f'\nСегментов: {count}. Текст требует вычитки.')
+                      (OUT / item['out']).write_text('\n'.join(lines), encoding='utf-8')
+                      manifest.append(f"{item['out']}: video, {info.duration:.1f} sec, {count} segments")
+                      print(manifest[-1], flush=True)
+                  path.unlink(missing_ok=True)
+              except Exception as exc:
+                  error = f"{item['out']}: {type(exc).__name__}: {exc}"
+                  errors.append(error)
+                  print('ERROR:', error, flush=True)
+                  traceback.print_exc()
+                  path.unlink(missing_ok=True)
 
           (OUT / 'manifest.txt').write_text('\n'.join(manifest), encoding='utf-8')
+          (OUT / 'errors.txt').write_text('\n'.join(errors) if errors else 'Ошибок нет', encoding='utf-8')
           PY
       - name: Commit extracted text
         env:
