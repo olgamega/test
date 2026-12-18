@@ -2,6 +2,9 @@ name: video-retry
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'materials/retry.txt'
 
 permissions:
   contents: write
