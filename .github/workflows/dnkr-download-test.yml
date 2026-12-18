@@ -1,61 +1,148 @@
-name: DNKR download test
+name: DNKR cloud text extraction
 on:
-  push:
-    branches: [arena/7338f814-test]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
-  download:
+  process:
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
-      - name: Download one public file
+      - name: Check out current branch
+        uses: actions/checkout@v4
+        with:
+          ref: arena/7338f814-test
+          fetch-depth: 0
+      - name: Install PDF and speech tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          python -m pip install --upgrade pip -q
+          python -m pip install -q pypdf faster-whisper
+      - name: Download materials and extract text
         env:
-          PUBLIC_URL: https://cloud.mail.ru/public/sxs2/9LQum5dFv
-          WEBLINK: sxs2/9LQum5dFv/3.4.2. Методические подходы к оцениванию результатов обучения ДНКР (през.pdf
+          BRANCH: arena/7338f814-test
+        run: |
+          python - <<'PY'
+          import json, os, re, shutil, urllib.parse, urllib.request
+          from pathlib import Path
+
+          BRANCH = os.environ['BRANCH']
+          WORK = Path('/tmp/dnkr-cloud-work')
+          OUT = Path('dnkr_cloud_text')
+          WORK.mkdir(parents=True, exist_ok=True)
+          OUT.mkdir(exist_ok=True)
+          headers = {'User-Agent': 'Mozilla/5.0'}
+
+          def get(url, timeout=120):
+              req = urllib.request.Request(url, headers=headers)
+              return urllib.request.urlopen(req, timeout=timeout)
+
+          def public_folder(weblink):
+              parts = weblink.split('/')
+              return 'https://cloud.mail.ru/public/' + parts[0] + '/' + parts[1]
+
+          def download_url(weblink):
+              with get(public_folder(weblink)) as response:
+                  html = response.read().decode('utf-8', 'replace')
+              match = re.search(r'"weblink_get".*?"url"\s*:\s*"(https:[^"]+)"', html, re.S)
+              if not match:
+                  raise RuntimeError('No download dispatcher for ' + weblink)
+              base = match.group(1).replace('\\/', '/')
+              token = None
+              try:
+                  with get('https://cloud.mail.ru/api/v2/tokens/download') as response:
+                      token = json.load(response).get('body', {}).get('token')
+              except Exception as exc:
+                  print('Token unavailable:', type(exc).__name__)
+              url = base.rstrip('/') + '/' + urllib.parse.quote(weblink, safe='/')
+              if token:
+                  url += '?key=' + urllib.parse.quote(token, safe='')
+              return url
+
+          def download(weblink, destination):
+              url = download_url(weblink)
+              print('Downloading:', weblink)
+              with get(url, timeout=300) as response, open(destination, 'wb') as target:
+                  shutil.copyfileobj(response, target, length=1024 * 1024)
+              print('Saved:', destination, destination.stat().st_size, 'bytes')
+
+          files = [
+              {
+                  'weblink': 'ErZZ/QjsYAnJAS/Учебник ДНКР 5 класс — копия.pdf',
+                  'path': WORK / 'textbook_5.pdf',
+                  'kind': 'pdf',
+                  'out': '01_textbook_5_class.txt',
+              },
+              {
+                  'weblink': '5UAL/8s3QqisNT/ВАЖНО!!!!!.mp4',
+                  'path': WORK / 'important.mp4',
+                  'kind': 'video',
+                  'out': '02_important_video_transcript.txt',
+              },
+              {
+                  'weblink': 'sxs2/9LQum5dFv/3.4.2. Методические подходы к оцениванию результатов обучения ДНКР (през.pdf',
+                  'path': WORK / 'evaluation.pdf',
+                  'kind': 'pdf',
+                  'out': '03_evaluation_presentation.txt',
+              },
+          ]
+
+          manifest = []
+          model = None
+          for item in files:
+              path = item['path']
+              if not path.exists():
+                  download(item['weblink'], path)
+              if item['kind'] == 'pdf':
+                  from pypdf import PdfReader
+                  reader = PdfReader(str(path))
+                  chunks = []
+                  for number, page in enumerate(reader.pages, 1):
+                      chunks.append(f'\n--- PAGE {number} ---\n' + (page.extract_text() or ''))
+                  text = '\n'.join(chunks)
+                  (OUT / item['out']).write_text(text, encoding='utf-8')
+                  manifest.append(f"{item['out']}: PDF, {len(reader.pages)} pages, {len(text)} characters")
+                  print(manifest[-1])
+              else:
+                  from faster_whisper import WhisperModel
+                  if model is None:
+                      print('Loading Whisper small model')
+                      model = WhisperModel('small', device='cpu', compute_type='int8')
+                  print('Transcribing:', path)
+                  segments, info = model.transcribe(
+                      str(path), language='ru', beam_size=1,
+                      vad_filter=True, condition_on_previous_text=False,
+                  )
+                  lines = [f'Автоматическая расшифровка: {path.name}', f'Длительность: {info.duration:.1f} сек']
+                  count = 0
+                  for segment in segments:
+                      count += 1
+                      start = int(segment.start // 60)
+                      start_sec = int(segment.start % 60)
+                      end = int(segment.end // 60)
+                      end_sec = int(segment.end % 60)
+                      lines.append(f'[{start:02d}:{start_sec:02d} – {end:02d}:{end_sec:02d}] {segment.text.strip()}')
+                  lines.append(f'\nСегментов: {count}. Текст требует вычитки.')
+                  (OUT / item['out']).write_text('\n'.join(lines), encoding='utf-8')
+                  manifest.append(f"{item['out']}: video, {info.duration:.1f} sec, {count} segments")
+                  print(manifest[-1])
+              path.unlink(missing_ok=True)
+
+          (OUT / 'manifest.txt').write_text('\n'.join(manifest), encoding='utf-8')
+          PY
+      - name: Commit extracted text
+        env:
+          BRANCH: arena/7338f814-test
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json, os, re, urllib.parse, urllib.request
-          from pathlib import Path
-          public_url = os.environ['PUBLIC_URL']
-          weblink = os.environ['WEBLINK']
-          headers = {'User-Agent': 'Mozilla/5.0'}
-          def get(url):
-              req = urllib.request.Request(url, headers=headers)
-              return urllib.request.urlopen(req, timeout=60)
-          with get(public_url) as response:
-              html = response.read().decode('utf-8', 'replace')
-          match = re.search(r'"weblink_get".*?"url"\s*:\s*"(https:[^"]+)"', html, re.S)
-          if not match:
-              raise RuntimeError('No weblink_get URL in public page')
-          base = match.group(1).replace('\\/', '/')
-          print('Download dispatcher received')
-          token = None
-          try:
-              with get('https://cloud.mail.ru/api/v2/tokens/download') as response:
-                  token_data = json.load(response)
-              token = token_data.get('body', {}).get('token')
-              print('Download token received:', bool(token))
-          except Exception as exc:
-              print('Token request unavailable:', type(exc).__name__)
-          url = base.rstrip('/') + '/' + urllib.parse.quote(weblink, safe='/')
-          if token:
-              url += '?key=' + urllib.parse.quote(token, safe='')
-          print('Requesting file, bytes expected:', 1827398)
-          with get(url) as response:
-              data = response.read()
-              print('HTTP status:', response.status, 'content-type:', response.headers.get('Content-Type'))
-          if not data.startswith(b'%PDF'):
-              raise RuntimeError('Downloaded data is not a PDF: ' + repr(data[:100]))
-          out = Path('/tmp/dnkr-download')
-          out.mkdir(parents=True, exist_ok=True)
-          (out / 'evaluation.pdf').write_bytes(data)
-          print('Saved bytes:', len(data))
-          PY
-      - name: Upload test artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: dnkr-download-test
-          path: /tmp/dnkr-download/
-          retention-days: 1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git pull --ff-only origin "$BRANCH"
+          git add dnkr_cloud_text
+          if git diff --cached --quiet; then
+            echo 'No text changes to commit'
+          else
+            git commit -m 'Add DNKR cloud text extracts'
+            git push origin "HEAD:$BRANCH"
+          fi
