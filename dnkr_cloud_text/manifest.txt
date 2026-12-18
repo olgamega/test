@@ -1,10 +1,4 @@
-04_textbook_6_class.txt: PDF, 36 pages, 59718 characters
-05_textbook_7_class.txt: PDF, 24 pages, 46845 characters
-06_text_from_meanings_presentation.txt: PDF, 41 pages, 18423 characters
-07_paragraph_structure_presentation.txt: PDF, 20 pages, 1290 characters
-08_worldview_presentation.txt: PDF, 21 pages, 16653 characters
-09_values_textbook_teacher.txt: PDF, 7 pages, 3418 characters
-10_heroes_selection.txt: PDF, 16 pages, 14457 characters
-11_biographical_approach.txt: PDF, 22 pages, 5575 characters
-12_adolescent_psychology.txt: PDF, 19 pages, 5709 characters
-13_digital_generation.txt: PDF, 32 pages, 21590 characters
+14_lesson_structure_transcript.txt: video, 1878.8 sec, 382 segments
+15_evaluation_lecture_transcript.txt: video, 2738.1 sec, 510 segments
+16_methodical_toolkit_transcript.txt: video, 2835.5 sec, 492 segments
+17_normative_lecture_transcript.txt: video, 2654.1 sec, 540 segments
