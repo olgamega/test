@@ -1,0 +1,17 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[0;93m2026-12-18 11:59:57.815630145 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+GET https://cloclo59.cloud.mail.ru/weblink/view/ig7y/4gw2ahBLt/1.2.3.%20%D0%9B%D0%BE%D0%B3%D0%B8%D0%BA%D0%B0%20%D0%BF%D0%BE%D1%81%D1%82%D1%80%D0%BE%D0%B5%D0%BD%D0%B
+  ... 50 MB
+  ... 100 MB
+  ... 150 MB
+  ... 200 MB
+  ... 250 MB
+  ... 300 MB
+  ... 350 MB
+  ... 400 MB
+  ... 450 MB
+  ... 500 MB
+  ... 550 MB
+OK /tmp/polikarpova_paragraf.mp4 604952474
+ffmpeg ...
+TRANSCRIPT materials/text/polikarpova_paragraf.txt сегментов: 47 длительность, с: 2982.47225
