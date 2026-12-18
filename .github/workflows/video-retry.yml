@@ -1,0 +1,94 @@
+name: video-retry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - slug: nesmelova_ocenivanie_lekciya
+            weblink: "sxs2/9LQum5dFv/3.4.1. Методические подходы к оцениванию результатов обучения ДНКР (видеолекция).mp4"
+          - slug: saharova_psihologiya_lekciya
+            weblink: "i4nr/JoFY1H3aL/3.1.1. Психологические особенности развития личности и формирования ценностно-мотивационной сферы подростка (видеолекция).mp4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          pip install faster-whisper
+      - name: Download + transcribe
+        env:
+          SLUG: ${{ matrix.slug }}
+          WEBLINK: ${{ matrix.weblink }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess, urllib.parse, urllib.request
+          UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0 Safari/537.36"
+          slug, wl = os.environ["SLUG"], os.environ["WEBLINK"]
+
+          def api(ep, **kw):
+              url = "https://cloud.mail.ru/api/v2/" + ep
+              if kw:
+                  url += "?" + urllib.parse.urlencode(kw)
+              req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://cloud.mail.ru/"})
+              return json.loads(urllib.request.urlopen(req, timeout=90).read().decode())
+
+          disp = api("dispatcher")["body"]
+          h1, h2, name = wl.split("/", 2)
+          video = "/tmp/v.mp4"
+          for e in disp["weblink_view"] + disp["weblink_get"]:
+              url = "%s%s/%s/%s" % (e["url"], h1, h2, urllib.parse.quote(name))
+              try:
+                  req = urllib.request.Request(url, headers={"User-Agent": UA, "Referer": "https://cloud.mail.ru/"})
+                  with urllib.request.urlopen(req, timeout=300) as r, open(video, "wb") as f:
+                      while True:
+                          chunk = r.read(1 << 20)
+                          if not chunk:
+                              break
+                          f.write(chunk)
+                  if os.path.getsize(video) > 100000:
+                      print("downloaded", os.path.getsize(video))
+                      break
+              except Exception as ex:
+                  print("fail", ex)
+          subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", video,
+                          "-vn", "-ac", "1", "-ar", "16000", "-b:a", "40k", "/tmp/a.mp3"], check=True)
+          from faster_whisper import WhisperModel
+          model = WhisperModel("small", device="cpu", compute_type="int8")
+          segs, info = model.transcribe("/tmp/a.mp3", language="ru", vad_filter=True,
+                                        beam_size=1, condition_on_previous_text=False)
+          parts, buf = [], []
+          for s in segs:
+              t = s.text.strip()
+              if not t:
+                  continue
+              buf.append(t)
+              if len(buf) >= 12:
+                  parts.append(" ".join(buf))
+                  buf = []
+          if buf:
+              parts.append(" ".join(buf))
+          os.makedirs("materials/text", exist_ok=True)
+          with open("materials/text/video_%s.txt" % slug, "w", encoding="utf-8") as f:
+              f.write("Расшифровка видеолекции: %s\n\n" % wl)
+              f.write("\n\n".join(parts))
+          print("done", len(parts), "фрагментов, длительность", info.duration)
+          PY
+      - name: Commit
+        run: |
+          git config user.name "course-bot"
+          git config user.email "course-bot@users.noreply.github.com"
+          git add -A materials
+          git commit -m "transcript: ${{ matrix.slug }}" || echo "nothing"
+          for i in 1 2 3 4 5; do git pull --rebase && git push && break || sleep 10; done
